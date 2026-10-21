@@ -1,0 +1,67 @@
+<mxfile host="drawio">
+  <diagram id="system" name="System design">
+    <mxGraphModel dx="1000" dy="400" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1120" pageHeight="380" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="in" value="&lt;b&gt;Inbound hooks&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#666666;dashed=1;verticalAlign=top;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="10" y="10" width="230" height="250" as="geometry" />
+        </mxCell>
+        <mxCell id="i1" value="GitHub Actions schedule&lt;br&gt;(free, serverless)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="25" y="40" width="200" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="i2" value="CI / deploy pipeline&lt;br&gt;(--fail-on blocks a bad deploy)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="25" y="95" width="200" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="i3" value="Any system: POST /check&lt;br&gt;(bearer token + allowlist)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="25" y="150" width="200" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="i4" value="cron / Kubernetes CronJob&lt;br&gt;(CLI or Docker image)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="25" y="205" width="200" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="svc" value="&lt;b&gt;Health checker&lt;/b&gt;&lt;br&gt;(Python, Docker, stateless)&lt;br&gt;&lt;br&gt;plan → check → reason&lt;br&gt;→ guardrails → act&lt;br&gt;&lt;br&gt;&lt;i&gt;secrets only from env /&lt;br&gt;secret store, never logged&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="300" y="50" width="230" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="out" value="&lt;b&gt;Outbound connectors&lt;/b&gt; (each opt-in by env var)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#82b366;dashed=1;verticalAlign=top;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="590" y="10" width="300" height="250" as="geometry" />
+        </mxCell>
+        <mxCell id="o1" value="Slack channel" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="605" y="40" width="270" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="o2" value="Any webhook, HMAC-signed&lt;br&gt;(PagerDuty, Teams, n8n, Zapier, your API)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="605" y="90" width="270" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="o3" value="GitHub Issues (one per incident, no duplicates)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="605" y="145" width="270" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="o4" value="Report: Markdown + JSON, exit code" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="605" y="195" width="270" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="site" value="&lt;b&gt;Your website&lt;/b&gt;&lt;br&gt;GET / HEAD only" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="230" y="300" width="160" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="dns" value="&lt;b&gt;dns.google&lt;/b&gt;&lt;br&gt;DNS over HTTPS" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="410" y="300" width="140" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="cl" value="&lt;b&gt;claude -p&lt;/b&gt; (CLAUDE_KEY)&lt;br&gt;only findings, no page text" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="570" y="300" width="200" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" style="endArrow=block;html=1;strokeWidth=2;" edge="1" parent="1" source="in" target="svc">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" style="endArrow=block;html=1;strokeWidth=2;" edge="1" parent="1" source="svc" target="out">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" style="endArrow=block;html=1;strokeWidth=1.5;" edge="1" parent="1" source="svc" target="site">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" style="endArrow=block;html=1;strokeWidth=1.5;" edge="1" parent="1" source="svc" target="dns">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" style="endArrow=block;html=1;strokeWidth=1.5;dashed=1;" edge="1" parent="1" source="svc" target="cl">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

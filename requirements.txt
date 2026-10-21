@@ -1,0 +1,4 @@
+httpx>=0.27     # all HTTP: checks, connectors
+fastapi>=0.110  # inbound HTTP API
+uvicorn>=0.29
+pytest>=8.0

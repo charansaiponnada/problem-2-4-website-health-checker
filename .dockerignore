@@ -1,0 +1,6 @@
+.git
+reports
+.state
+docs
+tests
+__pycache__

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Website Health Checker</title>
+<style>
+  @page { size: A4; margin: 11mm 13mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 9.6pt; line-height: 1.36; color: #1f2328; margin: 0; }
+  h1 { font-size: 17pt; margin: 0 0 1mm; }
+  .sub { color: #57606a; margin: 0 0 2.5mm; }
+  h2 { font-size: 11pt; margin: 3mm 0 1.2mm; color: #0b4f8a; border-bottom: 1px solid #d0d7de; padding-bottom: 0.6mm; }
+  p { margin: 0 0 1.6mm; }
+  ul { margin: 0 0 1.6mm; padding-left: 4.5mm; list-style-type: disc; }
+  li { margin-bottom: 0.6mm; }
+  li::marker { font-family: Arial, sans-serif; }
+  table { border-collapse: collapse; width: 100%; margin: 1mm 0 2mm; font-size: 8.9pt; }
+  th, td { border: 1px solid #d0d7de; padding: 0.9mm 1.6mm; text-align: left; vertical-align: top; }
+  th { background: #f3f6f9; }
+  td.n { text-align: right; white-space: nowrap; }
+  img { width: 100%; display: block; margin: 1mm 0 2mm; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+  .note { background: #f6f8fa; border-left: 3px solid #0b4f8a; padding: 1.4mm 2.4mm; margin: 1.5mm 0 2mm; }
+  .keep { break-inside: avoid; }
+  code { font-family: Consolas, monospace; font-size: 8.6pt; background: #f3f6f9; padding: 0 1mm; }
+</style>
+</head>
+<body>
+
+<h1>Website Health Checker</h1>
+<p class="sub">Problem 2.4 (Task 9): fast free checks, a Claude reasoning layer, and secure hooks. Tested on aintropy.ai. Python, runs anywhere: CLI, Docker, GitHub Actions, HTTP API.</p>
+
+<h2>The job</h2>
+<p>Tell the team when any part of the website is unhealthy, say what to fix and who should fix it, and alert the right
+system, without waking anyone for cosmetic issues. It must be <b>fast and cheap</b>, so it can run every few minutes.
+"Healthy" here means seven things:</p>
+<table>
+  <tr><th>Area</th><th>What is checked</th></tr>
+  <tr><td>Up and fast</td><td>every sitemap page and homepage link answers, in under 2 s</td></tr>
+  <tr><td>HTTPS</td><td>certificate valid for 30+ days; http:// redirects to https://</td></tr>
+  <tr><td>Security headers</td><td>HSTS, Content-Security-Policy, X-Content-Type-Options, clickjacking protection, no server version</td></tr>
+  <tr><td>Links and files</td><td>every link, image, script and stylesheet on the checked pages</td></tr>
+  <tr><td>SEO and accessibility</td><td>title, meta description, <code>&lt;html lang&gt;</code>, image alt text</td></tr>
+  <tr><td>Site files</td><td>robots.txt and sitemap.xml</td></tr>
+  <tr><td>Email</td><td>SPF and DMARC records, so company mail does not land in spam (only if the domain receives mail)</td></tr>
+</table>
+
+<h2>The workflow</h2>
+<img src="diagrams/workflow.png" alt="Workflow">
+<div class="two">
+<div>
+<ul>
+  <li><b>Plan:</b> read robots.txt and the sitemap, add homepage links, drop what robots.txt forbids, cap the page count.</li>
+  <li><b>Check:</b> plain code, no AI. Every check runs at the same time, with GET and HEAD only.
+      Each problem becomes a <i>finding</i>: check, severity, URL, problem, evidence.</li>
+  <li><b>Reason:</b> only if something above "low" failed, one <code>claude -p</code> call groups findings by root cause
+      ("20 pages missing a title" is one template bug), gives the likely cause, a fix, an owner, and an action:
+      page on-call, open a ticket, or ignore.</li>
+</ul>
+</div>
+<div>
+<ul>
+  <li><b>Guardrails:</b> rules check Claude's answer against the facts and fix it if it is unsafe (below).</li>
+  <li><b>Act:</b> send <i>new</i> and <i>resolved</i> incidents to Slack, a signed webhook, or GitHub Issues.
+      An incident alerts once, not every run.</li>
+  <li><b>Report:</b> Markdown for people, JSON for machines, and an exit code for CI.</li>
+</ul>
+<div class="note"><b>Fast and cheap by design.</b> aintropy.ai: 15 pages and 56 links in about 8 s.
+A healthy site never calls Claude, so it costs $0. When something is wrong: one call to a small model, capped at $0.05
+(about $0.001-0.01 in practice).</div>
+</div>
+</div>
+
+<h2>Guardrails</h2>
+<div class="two">
+<div>
+<ul>
+  <li><b>Read-only and polite:</b> GET and HEAD only, no forms or logins, robots.txt respected, 10 connections at most,
+      10 s timeouts, page and link caps.</li>
+  <li><b>No prompt injection:</b> Claude sees only the findings, never page text, and must answer in a fixed JSON schema
+      with a fixed list of actions.</li>
+  <li><b>Spend cap:</b> one call per run, small model, <code>--max-budget-usd 0.05</code>, none when healthy.</li>
+</ul>
+</div>
+<div>
+<ul>
+  <li><b>Rules have the last word:</b> Claude can raise an incident's severity, never lower it. A critical finding always
+      pages someone. Made-up finding ids are removed; findings Claude leaves out are added back. The site status comes
+      from the facts, not from Claude.</li>
+  <li><b>Never breaks:</b> if Claude is missing, slow or wrong, rules do the triage and the run still finishes.</li>
+</ul>
+</div>
+</div>
+
+<h2 style="break-before: page">Connect to any system, securely</h2>
+<img class="keep" src="diagrams/system.png" alt="System design">
+<div class="two">
+<div>
+<ul>
+  <li><b>In:</b> a schedule (GitHub Actions or cron), a CI step that fails a bad deploy (<code>--fail-on high</code>),
+      or any system calling <code>POST /check</code>.</li>
+  <li><b>Out:</b> Slack, any webhook (PagerDuty, Teams, n8n, Zapier, your API), GitHub Issues, and JSON reports.
+      Adding a connector is one small function.</li>
+</ul>
+</div>
+<div>
+<ul>
+  <li><b>Secure:</b> secrets come only from environment variables and are never logged. Webhooks must use https and
+      are signed (HMAC-SHA256), so the receiver can prove the message is real. The HTTP API needs a bearer token
+      and only checks hostnames on an allowlist, so it cannot be used to scan other sites or internal hosts.</li>
+</ul>
+</div>
+</div>
+
+<h2>Evals: how I know it works</h2>
+<div class="two">
+<div>
+<p><b>Checker agents.</b> A local test site with <b>9 planted faults</b> (a 500 page, a dead sitemap page, a slow page,
+a broken link, a broken image, a missing title, missing alt text, missing headers, no robots.txt), plus a healthy copy.
+Offline, about 3 s, and part of the test suite.</p>
+<table>
+  <tr><th>Metric</th><th>Result</th></tr>
+  <tr><td>Faults caught (recall)</td><td class="n">9 / 9 = 100%</td></tr>
+  <tr><td>Findings that are real (precision)</td><td class="n">100%</td></tr>
+  <tr><td>False alarms on the healthy copy</td><td class="n">0</td></tr>
+  <tr><td>Time: healthy / broken site</td><td class="n">0.3 s / 2.6 s</td></tr>
+</table>
+</div>
+<div>
+<p><b>Reasoning layer.</b> Measured on every run: findings → incidents (grouping), findings covered by an incident
+(must be 100%), guardrail corrections (fewer is better), and cost. A test feeds the guardrails a deliberately bad answer
+(an outage marked "ignore", a made-up id, findings left out) from a fake <code>claude</code>; all four problems are caught.</p>
+<p><b>Real-world precision.</b> Running on live sites found three false-alarm traps, now handled:
+Cloudflare's email-protection links, a CDN that blocks requests without a normal <code>Accept</code> header, and
+bot-protection pages (reported as "checker blocked", not "site down").</p>
+</div>
+</div>
+
+<h2>Result on aintropy.ai</h2>
+<p>Status <b>degraded</b>, 6 findings in about 8 s: <b>missing HSTS header</b> (medium: browsers may try plain http first);
+no DMARC record, no Content-Security-Policy, no clickjacking protection, and two solution pages without a meta
+description (all low). All pages, links and the certificate are fine. Full report: <code>docs/example-report-aintropy.md</code>.</p>
+
+<h2>Limits and next steps</h2>
+<ul>
+  <li>No real browser, so JavaScript errors are not checked. Next: an optional PageSpeed or Playwright pass on the homepage only.</li>
+  <li>One run checks from one place. Next: run from two regions and alert only when both agree.</li>
+</ul>
+
+</body>
+</html>

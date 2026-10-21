@@ -1,19 +1,16 @@
-# Fill this in before you submit -- our evaluator runs these commands
-# EXACTLY as written, in this order, from a fresh checkout of your fork.
-# Keep every command non-interactive (no prompts) and idempotent.
+# Our evaluator runs these commands EXACTLY as written, in this order, from a fresh checkout.
 
 setup_commands:
   - "pip install -r requirements.txt"
-  # - add every other setup step here, in order (env vars, downloads, etc.)
 
 run_commands:
-  - "python src/main.py --help"
-  # - the real command(s) that actually run your solution
+  # Checks the live site (about 10 s): pages, links, TLS, headers, DNS, SEO. Writes reports/aintropy.ai.md and .json.
+  # Uses `claude -p` to triage when CLAUDE_KEY is set; otherwise rules triage. Sends nothing (dry run).
+  - "python src/main.py check https://aintropy.ai"
+  # Planted-fault eval on a local test site (offline, about 5 s). Writes docs/eval.md.
+  - "python src/main.py eval"
 
-test_commands: []
-  # optional -- commands that run your own tests/checks, if you have any
+test_commands:
+  - "python -m pytest -q"
 
-notes: ""
-  # anything we should know before running this (e.g. "needs a GPU",
-  # "takes about 10 minutes", "expects a sample dataset already present
-  # under data/, see docs/ for where to get it")
+notes: "Needs internet for the live check. The reasoning layer runs `claude -p` when CLAUDE_KEY is set (passed to the CLI as CLAUDE_CODE_OAUTH_TOKEN, or as ANTHROPIC_API_KEY if it starts with sk-ant-api) and costs about $0.001-0.01 per run; a healthy site costs $0. Without CLAUDE_KEY or the claude CLI, rules do the triage and everything still runs. Exit code is 0 unless you pass --fail-on. No alerts are sent unless you add --notify and connector env vars (see README)."
