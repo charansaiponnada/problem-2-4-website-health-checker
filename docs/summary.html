@@ -65,7 +65,7 @@ system, without waking anyone for cosmetic issues. It must be <b>fast and cheap<
       An incident alerts once, not every run.</li>
   <li><b>Report:</b> Markdown for people, JSON for machines, and an exit code for CI.</li>
 </ul>
-<div class="note"><b>Fast and cheap by design.</b> aintropy.ai: 15 pages and 56 links in 2 s from a GitHub Actions server (7-8 s from a home connection).
+<div class="note"><b>Fast and cheap by design.</b> aintropy.ai: 15 pages, 56 links in 2 s.
 A healthy site never calls Claude, so it costs $0. When something is wrong: one call to a small model, capped at $0.05
 (about $0.001-0.01 in practice).</div>
 </div>
@@ -79,7 +79,7 @@ A healthy site never calls Claude, so it costs $0. When something is wrong: one 
       10 s timeouts, page and link caps.</li>
   <li><b>No prompt injection:</b> Claude sees only the findings, never page text, and must answer in a fixed JSON schema
       with a fixed list of actions.</li>
-  <li><b>Spend cap:</b> one call per run, small model, <code>--max-budget-usd 0.05</code>, none when healthy.</li>
+  <li><b>Spend cap:</b> one small-model call per run, capped at $0.05; none when healthy.</li>
 </ul>
 </div>
 <div>
