@@ -2,7 +2,8 @@
 
 Checks that a website is healthy, decides what matters, and tells the right system. Fast free checks run first,
 in parallel. Claude (`claude -p`) is called only when something is wrong, to group problems by root cause and pick
-an action. A healthy site costs **$0** and takes about **8 seconds** to check (aintropy.ai: 15 pages, 56 links).
+an action. A healthy site costs **$0**. Checking aintropy.ai (15 pages, 56 links) takes about **2 s** from a server
+(GitHub Actions) and 7-8 s from a home connection.
 
 - **Write-up (2 pages):** [docs/summary.pdf](docs/summary.pdf)
 - **Eval results:** [docs/eval.md](docs/eval.md) · **Real report on aintropy.ai:** [docs/example-report-aintropy.md](docs/example-report-aintropy.md)
@@ -66,6 +67,7 @@ An incident alerts **once** when it appears and once when it is resolved, not on
 ## Deploy
 
 - **GitHub Actions (free):** add the secrets you want, then run the workflow (or uncomment the schedule). It also builds the Docker image.
+  Verified: [this run](https://github.com/charansaiponnada/problem-2-4-website-health-checker/actions/runs/39543316973) passed the tests, checked aintropy.ai in 2.0 s, and built and ran the Docker image.
 - **Docker:** `docker build -t health . && docker run -e CLAUDE_KEY health check https://aintropy.ai`, or run it with no arguments for the HTTP API on port 8000.
 - **Anywhere with Python:** a cron line running `python src/main.py check URL --notify`.
 

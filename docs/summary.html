@@ -65,7 +65,7 @@ system, without waking anyone for cosmetic issues. It must be <b>fast and cheap<
       An incident alerts once, not every run.</li>
   <li><b>Report:</b> Markdown for people, JSON for machines, and an exit code for CI.</li>
 </ul>
-<div class="note"><b>Fast and cheap by design.</b> aintropy.ai: 15 pages and 56 links in about 8 s.
+<div class="note"><b>Fast and cheap by design.</b> aintropy.ai: 15 pages and 56 links in 2 s from a GitHub Actions server (7-8 s from a home connection).
 A healthy site never calls Claude, so it costs $0. When something is wrong: one call to a small model, capped at $0.05
 (about $0.001-0.01 in practice).</div>
 </div>
@@ -137,7 +137,7 @@ bot-protection pages (reported as "checker blocked", not "site down").</p>
 </div>
 
 <h2>Result on aintropy.ai</h2>
-<p>Status <b>degraded</b>, 6 findings in about 8 s: <b>missing HSTS header</b> (medium: browsers may try plain http first);
+<p>Status <b>degraded</b>, 6 findings in 2 s: <b>missing HSTS header</b> (medium: browsers may try plain http first);
 no DMARC record, no Content-Security-Policy, no clickjacking protection, and two solution pages without a meta
 description (all low). All pages, links and the certificate are fine. Full report: <code>docs/example-report-aintropy.md</code>.</p>
 
